@@ -1,40 +1,97 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
+  Compass,
   Copy,
   FileText,
   Github,
   Linkedin,
   Mail,
+  Sparkles,
+  X,
 } from 'lucide-react';
-import { Scene3D } from './components/Scene3D';
-import {
-  CAPABILITIES,
-  EXPERIENCE,
-  PROFILE,
-  PROJECTS,
-} from './data/portfolio';
-
-const DEFAULT_ACCENT = '#cbd5e1';
+import { GameWorld } from './components/GameWorld';
+import { DATA_SHARDS, PROFILE, STATIONS, Station } from './data/portfolio';
 
 export default function App() {
-  const [accentColor, setAccentColor] = useState(DEFAULT_ACCENT);
+  const [nearbyStationId, setNearbyStationId] = useState<string | null>('hq');
+  const [activeStation, setActiveStation] = useState<Station | null>(null);
+  const [discoveredIds, setDiscoveredIds] = useState<Set<string>>(() => new Set(['hq']));
+  const [collectedShards, setCollectedShards] = useState<Set<string>>(() => new Set());
+  const [warpTarget, setWarpTarget] = useState<{
+    position: [number, number, number];
+    seq: number;
+  } | null>(null);
   const [copied, setCopied] = useState(false);
-  const scrollProgress = useRef(0);
 
+  const dronePosRef = useRef({ x: 0, z: 2.6 });
+  const [radarDrone, setRadarDrone] = useState({ x: 0, z: 2.6 });
+
+  // Sync radar dot smoothly at ~15fps without re-rendering 3D Canvas
   useEffect(() => {
-    const handleScroll = () => {
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      scrollProgress.current =
-        maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const id = window.setInterval(() => {
+      setRadarDrone({ x: dronePosRef.current.x, z: dronePosRef.current.z });
+    }, 65);
+    return () => window.clearInterval(id);
   }, []);
+
+  const nearbyStation = useMemo(
+    () => STATIONS.find((s) => s.id === nearbyStationId) ?? null,
+    [nearbyStationId]
+  );
+
+  const handleNearbyChange = useCallback((stationId: string | null) => {
+    setNearbyStationId(stationId);
+    if (stationId) {
+      setDiscoveredIds((prev) => {
+        if (prev.has(stationId)) return prev;
+        const next = new Set(prev);
+        next.add(stationId);
+        return next;
+      });
+    }
+  }, []);
+
+  const handleSelectStation = useCallback((station: Station) => {
+    setActiveStation(station);
+    setDiscoveredIds((prev) => {
+      if (prev.has(station.id)) return prev;
+      const next = new Set(prev);
+      next.add(station.id);
+      return next;
+    });
+    setWarpTarget((prev) => ({
+      position: station.position,
+      seq: (prev?.seq ?? 0) + 1,
+    }));
+  }, []);
+
+  const handleCollectShard = useCallback((shardId: string) => {
+    setCollectedShards((prev) => {
+      if (prev.has(shardId)) return prev;
+      const next = new Set(prev);
+      next.add(shardId);
+      return next;
+    });
+  }, []);
+
+  // Keyboard shortcuts: E / Enter to inspect nearby station, Escape to close panel
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveStation(null);
+      } else if (
+        (e.key.toLowerCase() === 'e' || e.key === 'Enter') &&
+        nearbyStation &&
+        !activeStation
+      ) {
+        setActiveStation(nearbyStation);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [nearbyStation, activeStation]);
 
   const handleCopyEmail = async () => {
     try {
@@ -47,358 +104,371 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#07080a] text-[#e8eaed]">
-      {/* Fixed interactive 3D background */}
-      <Scene3D accentColor={accentColor} scrollProgress={scrollProgress} />
+    <div className="relative h-screen w-screen overflow-hidden bg-[#06080c] text-[#e8eaed] select-none">
+      {/* Full-viewport Playable 3D World */}
+      <GameWorld
+        activeStationId={activeStation?.id ?? null}
+        nearbyStationId={nearbyStationId}
+        discoveredIds={discoveredIds}
+        collectedShards={collectedShards}
+        warpTarget={warpTarget}
+        onNearbyChange={handleNearbyChange}
+        onSelectStation={handleSelectStation}
+        onCollectShard={handleCollectShard}
+        dronePosRef={dronePosRef}
+      />
 
-      {/* Minimal sticky header */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#07080a]/70 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+      {/* Top HUD Bar */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between p-4 sm:p-6">
+        {/* Identity & Discovery Telemetry */}
+        <div className="pointer-events-auto flex flex-col gap-2">
+          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#090c12]/80 px-4 py-2.5 backdrop-blur-md">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
+            <div>
+              <h1 className="font-display text-sm font-semibold tracking-tight text-white">
+                {PROFILE.name}
+              </h1>
+              <p className="font-mono text-[10.5px] tracking-wide text-white/50">
+                {PROFILE.role} · {PROFILE.location}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 font-mono text-[10.5px] text-white/60">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#090c12]/75 px-3 py-1 backdrop-blur-md">
+              <Compass className="h-3 w-3 text-white/50" />
+              Nodes {discoveredIds.size}/{STATIONS.length}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#090c12]/75 px-3 py-1 backdrop-blur-md">
+              <Sparkles className="h-3 w-3 text-sky-400" />
+              Shards {collectedShards.size}/{DATA_SHARDS.length}
+            </span>
+          </div>
+        </div>
+
+        {/* Quick External Actions */}
+        <div className="pointer-events-auto flex items-center gap-2">
           <a
-            href="#top"
-            className="font-display text-sm font-medium tracking-tight text-white transition-opacity hover:opacity-80"
+            href={PROFILE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#090c12]/80 text-white/70 backdrop-blur-md transition-colors hover:border-white/30 hover:text-white"
           >
-            burak<span className="text-white/40">.saribas</span>
+            <Github className="h-4 w-4" />
           </a>
-
-          <nav className="hidden items-center gap-8 text-xs tracking-wide text-white/60 md:flex">
-            <a href="#work" className="transition-colors hover:text-white">
-              Work
-            </a>
-            <a href="#experience" className="transition-colors hover:text-white">
-              Experience
-            </a>
-            <a href="#capabilities" className="transition-colors hover:text-white">
-              Capabilities
-            </a>
-            <a href="#contact" className="transition-colors hover:text-white">
-              Contact
-            </a>
-          </nav>
-
+          <a
+            href={PROFILE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#090c12]/80 text-white/70 backdrop-blur-md transition-colors hover:border-white/30 hover:text-white"
+          >
+            <Linkedin className="h-4 w-4" />
+          </a>
           <a
             href={PROFILE.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-white/90 transition-all hover:border-white/30 hover:bg-white/[0.08]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white px-4 text-xs font-semibold text-[#06080c] transition-opacity hover:opacity-90"
           >
-            <FileText className="h-3.5 w-3.5 text-white/70" />
+            <FileText className="h-3.5 w-3.5" />
             Resume
           </a>
         </div>
       </header>
 
-      {/* Main foreground content */}
-      <main id="top" className="relative z-10 mx-auto max-w-6xl px-6">
-        {/* Hero */}
-        <section className="flex min-h-[88vh] flex-col justify-center py-20">
-          <div className="max-w-xl">
-            <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 backdrop-blur-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <span className="font-mono text-[11px] tracking-wide text-white/70">
-                Available for opportunities · {PROFILE.location}
-              </span>
-            </div>
+      {/* Proximity Action Prompt */}
+      {nearbyStation && !activeStation && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-24 z-20 flex justify-center px-4">
+          <button
+            type="button"
+            onClick={() => setActiveStation(nearbyStation)}
+            className="pointer-events-auto flex cursor-pointer items-center gap-3 rounded-full border border-white/25 bg-[#0b0f18]/90 px-5 py-2.5 text-xs text-white shadow-[0_8px_30px_rgba(0,0,0,0.55)] backdrop-blur-md transition-transform hover:scale-[1.03]"
+          >
+            <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+              E
+            </span>
+            <span className="text-white/60">Inspect</span>
+            <span className="font-display font-medium text-white">
+              {nearbyStation.title}
+            </span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-white/70" />
+          </button>
+        </div>
+      )}
 
-            <p className="font-mono text-xs uppercase tracking-[0.22em] text-white/50">
-              {PROFILE.role}
-            </p>
+      {/* Bottom HUD: Controls (Left), Fast Travel Dock (Center), Live Mini-Radar (Right) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 p-4 sm:p-6">
+        {/* Controls Legend */}
+        <div className="hidden items-center gap-3 rounded-xl border border-white/10 bg-[#090c12]/75 px-3.5 py-2 font-mono text-[10.5px] text-white/50 backdrop-blur-md lg:flex">
+          <span>
+            <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-white/80">
+              WASD
+            </kbd>{' '}
+            Fly
+          </span>
+          <span>
+            <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-white/80">
+              Shift
+            </kbd>{' '}
+            Boost
+          </span>
+          <span>
+            <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-white/80">
+              Click
+            </kbd>{' '}
+            Steer
+          </span>
+          <span>
+            <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-white/80">
+              E
+            </kbd>{' '}
+            Inspect
+          </span>
+        </div>
 
-            <h1 className="font-display mt-3 text-4xl font-semibold tracking-tight text-white sm:text-6xl sm:leading-[1.06]">
-              {PROFILE.name}
-            </h1>
+        {/* Fast Travel / Station Warp Dock */}
+        <nav
+          aria-label="Station fast travel"
+          className="pointer-events-auto mx-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/12 bg-[#090c12]/85 p-1.5 backdrop-blur-md"
+        >
+          {STATIONS.map((station) => {
+            const isCurrent =
+              activeStation?.id === station.id || nearbyStationId === station.id;
+            const isVisited = discoveredIds.has(station.id);
+            return (
+              <button
+                key={station.id}
+                type="button"
+                onClick={() => handleSelectStation(station)}
+                className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] transition-all ${
+                  isCurrent
+                    ? 'bg-white text-[#06080c] font-semibold'
+                    : 'text-white/60 hover:bg-white/[0.08] hover:text-white'
+                }`}
+              >
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{
+                    backgroundColor: isCurrent ? '#06080c' : station.accent,
+                    opacity: isVisited || isCurrent ? 1 : 0.4,
+                  }}
+                />
+                <span>{station.label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
-            <p className="mt-6 text-base leading-relaxed text-white/65 sm:text-lg">
-              {PROFILE.subheadline}
-            </p>
+        {/* Live Minimal Radar */}
+        <div className="pointer-events-auto hidden flex-col items-end gap-1.5 md:flex">
+          <div className="relative h-28 w-28 overflow-hidden rounded-2xl border border-white/12 bg-[#090c12]/85 p-2 backdrop-blur-md">
+            <svg viewBox="-15 -15 30 30" className="h-full w-full">
+              <circle
+                cx="0"
+                cy="0"
+                r="13"
+                fill="none"
+                stroke="rgba(255,255,255,0.08)"
+                strokeWidth="0.3"
+              />
+              <circle
+                cx="0"
+                cy="0"
+                r="6.5"
+                fill="none"
+                stroke="rgba(255,255,255,0.06)"
+                strokeWidth="0.3"
+              />
+              <line
+                x1="-14"
+                y1="0"
+                x2="14"
+                y2="0"
+                stroke="rgba(255,255,255,0.05)"
+                strokeWidth="0.25"
+              />
+              <line
+                x1="0"
+                y1="-14"
+                x2="0"
+                y2="14"
+                stroke="rgba(255,255,255,0.05)"
+                strokeWidth="0.25"
+              />
 
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a
-                href="#work"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold tracking-wide text-[#07080a] transition-opacity hover:opacity-90"
-              >
-                Selected Work
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-5 py-2.5 text-xs font-medium tracking-wide text-white/85 backdrop-blur-sm transition-colors hover:border-white/30 hover:bg-white/[0.07]"
-              >
-                Get in Touch
-              </a>
-            </div>
+              {/* Station blips */}
+              {STATIONS.map((s) => (
+                <circle
+                  key={s.id}
+                  cx={s.position[0]}
+                  cy={s.position[2]}
+                  r={nearbyStationId === s.id ? 1.35 : 0.95}
+                  fill={s.accent}
+                  opacity={discoveredIds.has(s.id) ? 0.95 : 0.45}
+                  className="cursor-pointer"
+                  onClick={() => handleSelectStation(s)}
+                />
+              ))}
 
-            <div className="mt-10 flex items-center gap-5 text-xs text-white/50">
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
-              >
-                <Github className="h-4 w-4" />
-                GitHub
-              </a>
-              <a
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
-              >
-                <Linkedin className="h-4 w-4" />
-                LinkedIn
-              </a>
-              <a
-                href={`mailto:${PROFILE.email}`}
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
-              >
-                <Mail className="h-4 w-4" />
-                Email
-              </a>
-            </div>
+              {/* Live drone blip */}
+              <circle
+                cx={radarDrone.x}
+                cy={radarDrone.z}
+                r="1.15"
+                fill="#ffffff"
+              />
+            </svg>
+            <span className="pointer-events-none absolute bottom-1.5 left-2 font-mono text-[8.5px] uppercase tracking-widest text-white/35">
+              Radar
+            </span>
           </div>
-        </section>
+        </div>
+      </div>
 
-        {/* Selected Work */}
-        <section id="work" className="scroll-mt-24 border-t border-white/[0.08] py-24">
-          <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-white/45">
-                01 / Selected Work
-              </p>
-              <h2 className="font-display mt-2 text-2xl font-medium tracking-tight text-white sm:text-3xl">
-                Projects &amp; Published Tools
-              </h2>
-            </div>
-            <p className="max-w-sm text-xs leading-relaxed text-white/50">
-              Production web applications, published browser extensions, and interactive systems.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {PROJECTS.map((project) => (
-              <article
-                key={project.id}
-                onMouseEnter={() => setAccentColor(project.accentColor)}
-                onMouseLeave={() => setAccentColor(DEFAULT_ACCENT)}
-                className="group relative flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0b0d11]/75 p-6 backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-[#0e1117]/85"
-              >
-                <div>
-                  <div className="flex items-center justify-between font-mono text-[11px] text-white/45">
-                    <span>
-                      {project.index} · {project.category}
-                    </span>
-                    <span>{project.year}</span>
-                  </div>
-
-                  <h3 className="font-display mt-3 text-xl font-medium tracking-tight text-white">
-                    {project.title}
-                  </h3>
-
-                  <p className="mt-2.5 text-sm leading-relaxed text-white/65">
-                    {project.summary}
-                  </p>
-
-                  <ul className="mt-4 space-y-1.5 text-xs leading-relaxed text-white/55">
-                    {project.highlights.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-white/40" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+      {/* Station Briefing Drawer */}
+      {activeStation && (
+        <aside className="fixed inset-y-4 right-4 z-30 flex w-[calc(100%-2rem)] max-w-md flex-col justify-between overflow-y-auto rounded-2xl border border-white/15 bg-[#090c13]/92 p-6 shadow-2xl backdrop-blur-xl sm:inset-y-6 sm:right-6">
+          <div>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-white/50">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: activeStation.accent }}
+                  />
+                  <span>
+                    Node {activeStation.code}
+                    {activeStation.year ? ` · ${activeStation.year}` : ''}
+                  </span>
                 </div>
-
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[10.5px] text-white/65"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-3 text-xs">
-                    {project.repoUrl && (
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-white/55 transition-colors hover:text-white"
-                      >
-                        Code
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                    )}
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-white/90 transition-colors hover:text-white"
-                      >
-                        Live
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Experience & Education */}
-        <section id="experience" className="scroll-mt-24 border-t border-white/[0.08] py-24">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-white/45">
-            02 / Background
-          </p>
-          <h2 className="font-display mt-2 text-2xl font-medium tracking-tight text-white sm:text-3xl">
-            Experience &amp; Education
-          </h2>
-
-          <div className="mt-10 space-y-6">
-            {EXPERIENCE.map((item) => (
-              <div
-                key={`${item.organization}-${item.period}`}
-                className="grid grid-cols-1 gap-4 rounded-2xl border border-white/[0.08] bg-[#0b0d11]/70 p-6 backdrop-blur-md md:grid-cols-12"
-              >
-                <div className="md:col-span-4">
-                  <p className="font-mono text-xs text-white/55">{item.period}</p>
-                  <p className="mt-1 text-xs text-white/40">{item.location}</p>
-                </div>
-
-                <div className="md:col-span-8">
-                  <h3 className="font-display text-lg font-medium text-white">
-                    {item.role}{' '}
-                    <span className="font-normal text-white/50">
-                      — {item.organization}
-                    </span>
-                  </h3>
-                  <ul className="mt-3 space-y-2 text-sm leading-relaxed text-white/65">
-                    {item.points.map((point, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5">
-                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-white/40" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight text-white">
+                  {activeStation.title}
+                </h2>
+                <p className="mt-1 text-xs text-white/55">
+                  {activeStation.subtitle}
+                </p>
               </div>
-            ))}
-          </div>
-        </section>
 
-        {/* Capabilities */}
-        <section id="capabilities" className="scroll-mt-24 border-t border-white/[0.08] py-24">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-white/45">
-            03 / Capabilities
-          </p>
-          <h2 className="font-display mt-2 text-2xl font-medium tracking-tight text-white sm:text-3xl">
-            Core Technologies
-          </h2>
-
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {CAPABILITIES.map((group) => (
-              <div
-                key={group.label}
-                className="rounded-2xl border border-white/[0.08] bg-[#0b0d11]/70 p-6 backdrop-blur-md"
+              <button
+                type="button"
+                onClick={() => setActiveStation(null)}
+                aria-label="Close panel"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-white/70 transition-colors hover:border-white/30 hover:text-white"
               >
-                <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-white/50">
-                  {group.label}
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="mt-5 text-sm leading-relaxed text-white/75">
+              {activeStation.summary}
+            </p>
+
+            <div className="mt-6 border-t border-white/[0.08] pt-5">
+              <h3 className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/45">
+                Key Details
+              </h3>
+              <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-white/70">
+                {activeStation.highlights.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span
+                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: activeStation.accent }}
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {activeStation.stack && activeStation.stack.length > 0 && (
+              <div className="mt-6 border-t border-white/[0.08] pt-5">
+                <h3 className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/45">
+                  Technologies
                 </h3>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {group.items.map((tech) => (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {activeStation.stack.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs text-white/80"
+                      className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-white/80"
                     >
                       {tech}
                     </span>
                   ))}
                 </div>
               </div>
-            ))}
+            )}
           </div>
-        </section>
 
-        {/* Contact */}
-        <section id="contact" className="scroll-mt-24 border-t border-white/[0.08] py-24">
-          <div className="rounded-2xl border border-white/[0.08] bg-[#0b0d11]/75 p-8 backdrop-blur-md sm:p-12">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-white/45">
-              04 / Contact
-            </p>
-            <h2 className="font-display mt-3 max-w-lg text-2xl font-medium tracking-tight text-white sm:text-4xl">
-              Open to software engineering roles and meaningful collaborations.
-            </h2>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-white/60">
-              Feel free to reach out directly via email or connect on GitHub and LinkedIn.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+          {/* Drawer Footer Actions */}
+          <div className="mt-8 flex flex-wrap items-center gap-2.5 border-t border-white/[0.08] pt-5">
+            {activeStation.liveUrl && (
               <a
-                href={`mailto:${PROFILE.email}`}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#07080a] transition-opacity hover:opacity-90"
+                href={activeStation.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#06080c] transition-opacity hover:opacity-90"
               >
-                <Mail className="h-3.5 w-3.5" />
-                {PROFILE.email}
+                Open Live
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
-
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-white/80 transition-colors hover:border-white/30 hover:bg-white/[0.07]"
+            )}
+            {activeStation.repoUrl && (
+              <a
+                href={activeStation.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white/85 transition-colors hover:border-white/30 hover:bg-white/[0.08]"
               >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    Copy Email
-                  </>
-                )}
-              </button>
+                <Github className="h-3.5 w-3.5" />
+                Source Code
+              </a>
+            )}
 
+            {activeStation.type === 'contact' && (
+              <>
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#06080c] transition-opacity hover:opacity-90"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  Send Email
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white/85 transition-colors hover:border-white/30 hover:bg-white/[0.08]"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy Email
+                    </>
+                  )}
+                </button>
+              </>
+            )}
+
+            {activeStation.type === 'hq' && (
               <a
                 href={PROFILE.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.03] px-4 py-2.5 text-xs font-medium text-white/80 transition-colors hover:border-white/30 hover:bg-white/[0.07]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#06080c] transition-opacity hover:opacity-90"
               >
                 <FileText className="h-3.5 w-3.5" />
-                View Resume
+                Open ATS Resume
               </a>
-            </div>
+            )}
           </div>
-        </section>
-
-        <footer className="flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] py-8 text-xs text-white/40 sm:flex-row">
-          <span>© {new Date().getFullYear()} {PROFILE.name}</span>
-          <div className="flex items-center gap-5">
-            <a
-              href={PROFILE.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-white"
-            >
-              GitHub
-            </a>
-            <a
-              href={PROFILE.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-white"
-            >
-              LinkedIn
-            </a>
-          </div>
-        </footer>
-      </main>
+        </aside>
+      )}
     </div>
   );
 }

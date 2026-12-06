@@ -1,28 +1,20 @@
-export interface Project {
+export type StationType = 'hq' | 'project' | 'experience' | 'contact';
+
+export interface Station {
   id: string;
-  index: string;
+  code: string;
+  label: string;
   title: string;
-  category: string;
-  year: string;
+  subtitle: string;
+  type: StationType;
+  position: [number, number, number];
+  accent: string;
+  year?: string;
   summary: string;
   highlights: string[];
-  stack: string[];
+  stack?: string[];
   liveUrl?: string;
   repoUrl?: string;
-  accentColor: string;
-}
-
-export interface ExperienceItem {
-  role: string;
-  organization: string;
-  period: string;
-  location: string;
-  points: string[];
-}
-
-export interface CapabilityGroup {
-  label: string;
-  items: string[];
 }
 
 export const PROFILE = {
@@ -33,118 +25,158 @@ export const PROFILE = {
   github: 'https://github.com/buraksaribas',
   linkedin: 'https://linkedin.com/in/burak-saribas',
   resumeUrl: './Burak_Saribas_CV.html',
-  headline: 'Building reliable software with clarity and restraint.',
-  subheadline:
-    'Software Engineer focused on designing clean architectures across web applications, browser tooling, and interactive systems.',
 };
 
-export const PROJECTS: Project[] = [
+export const STATIONS: Station[] = [
+  {
+    id: 'hq',
+    code: '00',
+    label: 'Origin',
+    title: 'Burak Sarıbaş',
+    subtitle: 'Software Engineer · Istanbul, TR',
+    type: 'hq',
+    position: [0, 0, 0],
+    accent: '#e2e8f0',
+    summary:
+      'Software Engineer building reliable web platforms, browser tools, and interactive systems. Explore the grid with WASD, arrow keys, or by clicking the floor.',
+    highlights: [
+      'B.S. in Software Engineering — Istanbul Topkapı University (GPA 3.4/4.0)',
+      'Software Engineering Intern experience at ID3 (Java, Spring Boot, React, SQL)',
+      'Shipped production web platform and two published Mozilla Add-ons extensions',
+    ],
+    stack: ['TypeScript', 'React', 'Next.js', 'Java', 'Spring Boot', 'PostgreSQL', 'C++'],
+  },
   {
     id: 'rossi-hotel',
-    index: '01',
+    code: '01',
+    label: 'Rossi Hotel',
     title: 'Rossi Hotel Platform',
-    category: 'Production Web Application',
+    subtitle: 'Production Web Application',
+    type: 'project',
+    position: [7.5, 0, -5.5],
+    accent: '#38bdf8',
     year: '2025',
     summary:
-      'A multilingual production web platform with custom CMS management, authentication, relational database integration, and automated transactional email workflows.',
+      'A multilingual production hotel platform featuring custom CMS management, authentication, relational database integration, and automated email workflows.',
     highlights: [
-      'Multilingual routing and custom content management workflow',
-      'Supabase relational database & authentication architecture',
-      'Transactional email pipelines with Resend & SEO-focused SSR',
+      'Multilingual routing with custom CMS content architecture',
+      'Supabase relational database & authentication layer',
+      'Automated transactional emails with Resend & SEO-oriented SSR',
     ],
     stack: ['Next.js', 'TypeScript', 'Supabase', 'Resend'],
     liveUrl: 'https://rossiotel.com',
-    accentColor: '#7dd3fc',
   },
   {
     id: 'todo-mark',
-    index: '02',
+    code: '02',
+    label: 'Todo Mark',
     title: 'Todo Mark',
-    category: 'Published Firefox Extension',
+    subtitle: 'Published Firefox Extension',
+    type: 'project',
+    position: [9.5, 0, 4.5],
+    accent: '#34d399',
     year: '2025',
     summary:
-      'A lightweight productivity extension published on Mozilla Add-ons for capturing, organizing, and tracking web URLs as actionable tasks.',
+      'Published on Mozilla Add-ons — a lightweight browser extension for capturing and managing web URLs as structured tasks directly from active tabs.',
     highlights: [
-      'Published and maintained on Mozilla Add-ons store',
-      'Persistent browser storage and real-time tab synchronization',
-      'Minimal, zero-friction keyboard and popup interface',
+      'Live on the official Mozilla Add-ons store',
+      'Persistent browser storage and real-time tab context updates',
+      'Zero-friction minimal interface built for daily workflows',
     ],
     stack: ['JavaScript', 'WebExtensions API', 'Browser Storage'],
     liveUrl: 'https://addons.mozilla.org/en-US/firefox/addon/todo-mark/',
     repoUrl: 'https://github.com/buraksaribas/todomark-firefox-extension',
-    accentColor: '#6ee7b7',
   },
   {
     id: 'sticky-page-draw',
-    index: '03',
+    code: '03',
+    label: 'Sticky Draw',
     title: 'Sticky Page Draw',
-    category: 'Published Firefox Extension',
+    subtitle: 'Published Firefox Extension',
+    type: 'project',
+    position: [1.5, 0, 9.5],
+    accent: '#a78bfa',
     year: '2026',
     summary:
-      'An interactive browser extension published on Mozilla Add-ons that lets users sketch, highlight, and leave persistent visual annotations directly over live web pages.',
+      'Published on Mozilla Add-ons — an interactive overlay extension that lets users draw, highlight, and leave persistent annotations on live web pages.',
     highlights: [
-      'Published on Mozilla Add-ons with direct canvas overlay rendering',
-      'Non-intrusive drawing layer synced to page context',
-      'Lightweight vanilla JavaScript architecture for instant response',
+      'Direct HTML5 Canvas overlay synced to page coordinates',
+      'Non-intrusive annotation layer with instant toggle controls',
+      'Lightweight vanilla JavaScript implementation',
     ],
     stack: ['JavaScript', 'HTML5 Canvas', 'WebExtensions API'],
     liveUrl: 'https://addons.mozilla.org/en-US/firefox/addon/sticky-page-draw/',
     repoUrl: 'https://github.com/buraksaribas/firefox-sticky-page-draw',
-    accentColor: '#c4b5fd',
   },
   {
     id: 'fight-and-survive',
-    index: '04',
+    code: '04',
+    label: 'Fight & Survive',
     title: 'Fight & Survive',
-    category: 'Graduation Project · Interactive System',
+    subtitle: 'Graduation Project · Unreal Engine 5',
+    type: 'project',
+    position: [-8.5, 0, 5.5],
+    accent: '#fbbf24',
     year: '2024',
     summary:
-      'A multiplayer survival game engineered in Unreal Engine 5 combining C++ core gameplay architecture with Blueprints scripting.',
+      'A multiplayer survival game engineered in Unreal Engine 5 combining C++ core gameplay systems with Blueprints scripting.',
     highlights: [
-      'Core combat mechanics, player interaction, and state synchronization',
-      'AI behavior systems designed for dynamic survival encounters',
-      'Hybrid C++ and Blueprints architecture for modular iteration',
+      'Core combat mechanics, player interaction, and state handling',
+      'AI behavior systems designed for dynamic encounters',
+      'Hybrid C++ and Blueprints architecture',
     ],
     stack: ['Unreal Engine 5', 'C++', 'Blueprints'],
-    accentColor: '#fcd34d',
+  },
+  {
+    id: 'experience',
+    code: '05',
+    label: 'Experience',
+    title: 'Experience & Stack',
+    subtitle: 'ID3 Internship · B.S. Software Engineering',
+    type: 'experience',
+    position: [-8.5, 0, -5.0],
+    accent: '#818cf8',
+    year: '2020 — 2024',
+    summary:
+      'Hands-on software engineering internship in Agile/Scrum product teams alongside a Bachelor of Science in Software Engineering.',
+    highlights: [
+      'ID3 (Jan 2024 – Jun 2024): Built Java/Spring Boot backend features and React frontend updates',
+      'Wrote and optimized SQL queries; contributed to sprint planning, code reviews, and technical docs',
+      'Istanbul Topkapı University — B.S. Software Engineering (2024, GPA 3.4/4.0)',
+    ],
+    stack: ['Java', 'Spring Boot', 'React', 'TypeScript', 'SQL', 'Docker', 'Git', 'Linux'],
+  },
+  {
+    id: 'contact',
+    code: '06',
+    label: 'Signal',
+    title: 'Contact & Links',
+    subtitle: 'Open to Software Engineering Roles',
+    type: 'contact',
+    position: [-0.5, 0, -9.5],
+    accent: '#2dd4bf',
+    summary:
+      'Looking for software engineering opportunities where clean architecture, ownership, and continuous learning matter. Reach out directly below.',
+    highlights: [
+      'Email: buraksaribas@yahoo.com',
+      'Location: Istanbul, Turkey (Open to on-site, hybrid, or remote)',
+      'Languages: Turkish (Native), English (Intermediate B1/B2)',
+    ],
   },
 ];
 
-export const EXPERIENCE: ExperienceItem[] = [
-  {
-    role: 'Software Engineering Intern',
-    organization: 'ID3',
-    period: 'Jan 2024 — Jun 2024',
-    location: 'Istanbul, Turkey',
-    points: [
-      'Developed backend features using Java and Spring Boot and implemented frontend UI updates in React for production web applications.',
-      'Wrote and optimized SQL queries to improve data retrieval efficiency across core workflows.',
-      'Collaborated within Agile/Scrum sprints across planning, code reviews, debugging, and internal technical documentation.',
-    ],
-  },
-  {
-    role: 'B.S. in Software Engineering',
-    organization: 'Istanbul Topkapı University',
-    period: '2020 — 2024',
-    location: 'Istanbul, Turkey',
-    points: [
-      'Graduated with a 3.4 / 4.0 GPA.',
-      'Focused on software architecture, data structures, relational databases, and systems engineering.',
-    ],
-  },
-];
+export interface DataShard {
+  id: string;
+  position: [number, number, number];
+}
 
-export const CAPABILITIES: CapabilityGroup[] = [
-  {
-    label: 'Languages',
-    items: ['TypeScript', 'JavaScript', 'Java', 'SQL', 'C++'],
-  },
-  {
-    label: 'Frameworks & Platforms',
-    items: ['React', 'Next.js', 'Spring Boot', 'Node.js', 'PostgreSQL', 'Supabase'],
-  },
-  {
-    label: 'Engineering & Tools',
-    items: ['REST APIs', 'Git', 'Docker', 'Linux', 'Agile / Scrum', 'Code Reviews'],
-  },
+export const DATA_SHARDS: DataShard[] = [
+  { id: 's1', position: [3.8, 0.55, -2.8] },
+  { id: 's2', position: [5.5, 0.55, 2.2] },
+  { id: 's3', position: [5.2, 0.55, 7.2] },
+  { id: 's4', position: [-3.5, 0.55, 7.0] },
+  { id: 's5', position: [-5.0, 0.55, 1.5] },
+  { id: 's6', position: [-4.5, 0.55, -3.0] },
+  { id: 's7', position: [-4.2, 0.55, -7.2] },
+  { id: 's8', position: [3.5, 0.55, -7.4] },
 ];
