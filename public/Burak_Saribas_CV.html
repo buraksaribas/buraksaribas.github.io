@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Burak Sarıbaş - Software Engineer CV</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 16mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Calibri", "Segoe UI", Arial, Helvetica, sans-serif;
+      font-size: 10.2pt;
+      line-height: 1.38;
+      color: #111111;
+      background: #f5f5f5;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 16px auto;
+      padding: 14mm 16mm;
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 20pt;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 2px;
+    }
+
+    .title {
+      font-size: 11pt;
+      font-weight: 600;
+      color: #333333;
+      margin-bottom: 5px;
+    }
+
+    .contact {
+      font-size: 9.4pt;
+      color: #222222;
+      line-height: 1.45;
+    }
+
+    .contact a {
+      color: #111111;
+      text-decoration: none;
+    }
+
+    .contact a:hover {
+      text-decoration: underline;
+    }
+
+    section {
+      margin-bottom: 11px;
+    }
+
+    h2 {
+      font-size: 10.8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 1.2px solid #111111;
+      padding-bottom: 2px;
+      margin-bottom: 6px;
+    }
+
+    .summary p {
+      text-align: left;
+    }
+
+    .skills-list {
+      list-style: none;
+    }
+
+    .skills-list li {
+      margin-bottom: 2.5px;
+    }
+
+    .entry {
+      margin-bottom: 8px;
+    }
+
+    .entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .entry-title {
+      font-weight: 700;
+      font-size: 10.3pt;
+    }
+
+    .entry-subtitle {
+      font-style: italic;
+      font-weight: 400;
+      color: #222222;
+    }
+
+    .entry-meta {
+      font-size: 9.5pt;
+      color: #333333;
+      white-space: nowrap;
+    }
+
+    .entry-link {
+      font-size: 9.2pt;
+      font-weight: 400;
+      color: #333333;
+      text-decoration: none;
+    }
+
+    ul.bullets {
+      margin-top: 3px;
+      padding-left: 16px;
+    }
+
+    ul.bullets li {
+      margin-bottom: 2.5px;
+    }
+
+    .inline-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .print-bar {
+      width: 210mm;
+      margin: 12px auto 0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .print-btn {
+      font-family: inherit;
+      font-size: 9.5pt;
+      padding: 6px 14px;
+      border: 1px solid #222;
+      background: #111;
+      color: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .print-bar {
+        display: none;
+      }
+      .page {
+        width: auto;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <main class="page">
+    <header>
+      <h1>Burak Sarıbaş</h1>
+      <div class="title">Software Engineer</div>
+      <div class="contact">
+        Istanbul, Turkey | +90 541 338 55 20 |
+        <a href="mailto:buraksaribas@yahoo.com">buraksaribas@yahoo.com</a><br />
+        <a href="https://linkedin.com/in/burak-saribas">linkedin.com/in/burak-saribas</a> |
+        <a href="https://github.com/buraksaribas">github.com/buraksaribas</a> |
+        <a href="https://buraksaribas.github.io">buraksaribas.github.io</a>
+      </div>
+    </header>
+
+    <section class="summary">
+      <h2>Summary</h2>
+      <p>
+        Software Engineering graduate with hands-on internship and project experience in full-stack web development using TypeScript, React, Next.js, Java, and Spring Boot. Experienced in building REST APIs, relational database integrations, and responsive web applications within Agile/Scrum workflows.
+      </p>
+    </section>
+
+    <section>
+      <h2>Technical Skills</h2>
+      <ul class="skills-list">
+        <li><strong>Languages:</strong> TypeScript, JavaScript, Java, SQL, C++</li>
+        <li><strong>Frontend:</strong> React, Next.js, Tailwind CSS, HTML5, CSS3</li>
+        <li><strong>Backend &amp; Databases:</strong> Spring Boot, Node.js, REST APIs, PostgreSQL, MySQL, Supabase</li>
+        <li><strong>Tools &amp; Practices:</strong> Git, Docker, Linux, Agile/Scrum, Code Reviews</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      <div class="entry">
+        <div class="entry-header">
+          <div>
+            <span class="entry-title">Software Engineering Intern</span> — ID3
+          </div>
+          <div class="entry-meta">Jan 2024 – Jun 2024 | Istanbul, Turkey</div>
+        </div>
+        <ul class="bullets">
+          <li>Developed backend features using Java and Spring Boot and implemented frontend UI updates in React for production web applications.</li>
+          <li>Wrote and optimized SQL queries to improve data retrieval efficiency across application workflows.</li>
+          <li>Collaborated with engineering teammates across Agile sprints, contributing to sprint planning, issue tracking, code reviews, and debugging.</li>
+          <li>Researched modern technologies and authored internal technical documentation to support team decision-making and knowledge sharing.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+
+      <div class="entry">
+        <div class="entry-header">
+          <div>
+            <span class="entry-title">Rossi Hotel Website</span> |
+            <span class="entry-subtitle">Next.js, TypeScript, Supabase, Resend</span> —
+            <a class="entry-link" href="https://rossiotel.com">rossiotel.com</a>
+          </div>
+          <div class="entry-meta">Apr 2025</div>
+        </div>
+        <ul class="bullets">
+          <li>Built and deployed a production multilingual hotel web application with custom CMS functionality using Next.js and Supabase.</li>
+          <li>Implemented authentication, relational database integration, and automated transactional email workflows with Resend.</li>
+          <li>Structured server-rendered pages and metadata to support search engine visibility and fast page loads.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-header">
+          <div>
+            <span class="entry-title">Portfolio OS</span> |
+            <span class="entry-subtitle">React, TypeScript</span> —
+            <a class="entry-link" href="https://buraksaribas.github.io">buraksaribas.github.io</a>
+          </div>
+          <div class="entry-meta">Jul 2025</div>
+        </div>
+        <ul class="bullets">
+          <li>Developed an interactive desktop-style web portfolio featuring a command-based terminal navigation system.</li>
+          <li>Implemented dynamic window management, focus handling, and modular UI state in React and TypeScript.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-header">
+          <div>
+            <span class="entry-title">Published Firefox Extensions (Todo Mark &amp; Sticky Page Draw)</span> |
+            <span class="entry-subtitle">JavaScript, WebExtensions API</span>
+          </div>
+          <div class="entry-meta">2025 – 2026</div>
+        </div>
+        <ul class="bullets">
+          <li>Built and published two browser extensions on Mozilla Add-ons: <a class="entry-link" href="https://addons.mozilla.org/en-US/firefox/addon/todo-mark/">Todo Mark</a> (URL-based task &amp; bookmark manager) and <a class="entry-link" href="https://addons.mozilla.org/en-US/firefox/addon/sticky-page-draw/">Sticky Page Draw</a> (on-page drawing and annotation overlay).</li>
+          <li>Utilized the WebExtensions API for persistent browser storage, tab context handling, and real-time UI updates.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-header">
+          <div>
+            <span class="entry-title">Fight &amp; Survive (Graduation Project)</span> |
+            <span class="entry-subtitle">Unreal Engine 5, C++, Blueprints</span>
+          </div>
+          <div class="entry-meta">Jan 2024 – May 2024</div>
+        </div>
+        <ul class="bullets">
+          <li>Developed a multiplayer survival game in Unreal Engine 5 combining C++ core systems with Blueprints scripting.</li>
+          <li>Implemented combat mechanics, player interaction systems, and AI behavior logic.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <div class="inline-row">
+        <div>
+          <strong>B.S. in Software Engineering</strong> — Istanbul Topkapı University (GPA: 3.4/4.0)
+        </div>
+        <div class="entry-meta">2024 | Istanbul, Turkey</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Languages</h2>
+      <div><strong>Turkish:</strong> Native &nbsp;|&nbsp; <strong>English:</strong> Intermediate (B1/B2)</div>
+    </section>
+  </main>
+</body>
+</html>
