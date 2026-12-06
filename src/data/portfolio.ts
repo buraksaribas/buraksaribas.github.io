@@ -24,7 +24,7 @@ export const PROFILE = {
   email: 'buraksaribas@yahoo.com',
   github: 'https://github.com/buraksaribas',
   linkedin: 'https://linkedin.com/in/burak-saribas',
-  resumeUrl: './Burak_Saribas_CV.html',
+  resumeUrl: './Burak_Saribas_CV.pdf',
 };
 
 export const STATIONS: Station[] = [
