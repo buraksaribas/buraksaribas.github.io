@@ -140,8 +140,8 @@ export const STATIONS: Station[] = [
     summary:
       'Hands-on software engineering internship in Agile/Scrum product teams alongside a Bachelor of Science in Software Engineering.',
     highlights: [
-      'ID3 (Jan 2024 – Jun 2024): Built Java/Spring Boot backend features and React frontend updates',
-      'Wrote and optimized SQL queries; contributed to sprint planning, code reviews, and technical docs',
+      'ID3 (Jan 2024 – Jun 2024): Contributed to Java/Spring Boot services and React interfaces via assigned tasks, minor features, and bug fixes',
+      'Wrote and tested SQL queries; participated in Agile sprints, code reviews, debugging, and internal technical documentation',
       'Istanbul Topkapı University — B.S. Software Engineering (2024, GPA 3.4/4.0)',
     ],
     stack: ['Java', 'Spring Boot', 'React', 'TypeScript', 'SQL', 'Docker', 'Git', 'Linux'],
