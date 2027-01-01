@@ -76,6 +76,52 @@ function StationSculpture({
             </mesh>
           </group>
         );
+      case 'fovea':
+        return (
+          <group>
+            {/* Anti-halation warm charcoal optical core */}
+            <mesh>
+              <icosahedronGeometry args={[0.42, 0]} />
+              <meshStandardMaterial
+                color="#211f1c"
+                emissive={station.accent}
+                emissiveIntensity={highlighted ? 0.65 : 0.22}
+                metalness={0.82}
+                roughness={0.22}
+                flatShading
+              />
+            </mesh>
+            {/* Calibrated Fovea Dusk chromatic rings: amber, sage, teal */}
+            <mesh rotation={[Math.PI / 3, 0.2, 0]}>
+              <torusGeometry args={[0.68, 0.035, 14, 48]} />
+              <meshStandardMaterial
+                color="#d8a05e"
+                emissive="#d8a05e"
+                emissiveIntensity={highlighted ? 0.55 : 0.2}
+                metalness={0.7}
+                roughness={0.25}
+              />
+            </mesh>
+            <mesh rotation={[-Math.PI / 3, 0.5, Math.PI / 4]}>
+              <torusGeometry args={[0.84, 0.028, 14, 48]} />
+              <meshStandardMaterial
+                color="#8eb08e"
+                emissive="#8eb08e"
+                emissiveIntensity={highlighted ? 0.48 : 0.16}
+                metalness={0.65}
+                roughness={0.28}
+              />
+            </mesh>
+            <mesh rotation={[Math.PI / 2, -0.35, 0]}>
+              <torusGeometry args={[0.98, 0.022, 12, 48]} />
+              <meshBasicMaterial
+                color="#85aba5"
+                transparent
+                opacity={highlighted ? 0.8 : 0.38}
+              />
+            </mesh>
+          </group>
+        );
       case 'rossi-hotel':
         return (
           <group>
@@ -266,6 +312,7 @@ function PlayableScene({
   const clickTarget = useRef<THREE.Vector3 | null>(null);
   const [markerPos, setMarkerPos] = useState<[number, number, number] | null>(null);
   const lastNearby = useRef<string | null>(null);
+  const camDrawerShift = useRef(0);
 
   // Keyboard controls
   useEffect(() => {
@@ -376,14 +423,20 @@ function PlayableScene({
       droneRingRef.current.rotation.z = t * 1.4;
     }
 
-    // Smooth isometric follow camera
+    // Smooth isometric follow camera (offset slightly right when drawer is open so sculpture stays framed left)
+    const targetShift = activeStationId ? 2.1 : 0;
+    camDrawerShift.current = THREE.MathUtils.lerp(camDrawerShift.current, targetShift, delta * 4.5);
     const camTargetPos = new THREE.Vector3(
-      pos.current.x * 0.92,
+      pos.current.x * 0.92 + camDrawerShift.current,
       8.8,
       pos.current.z * 0.92 + 10.6
     );
     camera.position.lerp(camTargetPos, delta * 3.6);
-    camera.lookAt(pos.current.x * 0.96, 0.6, pos.current.z * 0.96 - 0.4);
+    camera.lookAt(
+      pos.current.x * 0.96 + camDrawerShift.current,
+      0.6,
+      pos.current.z * 0.96 - 0.4
+    );
 
     // Detect nearest station within proximity radius
     let nearest: string | null = null;

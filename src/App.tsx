@@ -242,7 +242,7 @@ export default function App() {
                 key={station.id}
                 type="button"
                 onClick={() => handleSelectStation(station)}
-                className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] transition-all ${
+                className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 font-mono text-[11px] transition-all ${
                   isCurrent
                     ? 'bg-white text-[#06080c] font-semibold'
                     : 'text-white/60 hover:bg-white/[0.08] hover:text-white'
@@ -329,7 +329,7 @@ export default function App() {
 
       {/* Station Briefing Drawer */}
       {activeStation && (
-        <aside className="fixed inset-y-4 right-4 z-30 flex w-[calc(100%-2rem)] max-w-md flex-col justify-between overflow-y-auto rounded-2xl border border-white/15 bg-[#090c13]/92 p-6 shadow-2xl backdrop-blur-xl sm:inset-y-6 sm:right-6">
+        <aside className="fixed inset-y-4 right-4 z-30 flex w-[calc(100%-2rem)] max-w-md flex-col justify-between overflow-y-auto rounded-2xl border border-white/15 bg-[#090c13]/92 p-5 shadow-2xl backdrop-blur-xl sm:inset-y-5 sm:right-5">
           <div>
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -343,10 +343,10 @@ export default function App() {
                     {activeStation.year ? ` · ${activeStation.year}` : ''}
                   </span>
                 </div>
-                <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight text-white">
+                <h2 className="font-display mt-1.5 text-2xl font-semibold tracking-tight text-white">
                   {activeStation.title}
                 </h2>
-                <p className="mt-1 text-xs text-white/55">
+                <p className="mt-0.5 text-xs text-white/55">
                   {activeStation.subtitle}
                 </p>
               </div>
@@ -361,15 +361,15 @@ export default function App() {
               </button>
             </div>
 
-            <p className="mt-5 text-sm leading-relaxed text-white/75">
+            <p className="mt-4 text-sm leading-relaxed text-white/75">
               {activeStation.summary}
             </p>
 
-            <div className="mt-6 border-t border-white/[0.08] pt-5">
+            <div className="mt-4 border-t border-white/[0.08] pt-4">
               <h3 className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/45">
                 Key Details
               </h3>
-              <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-white/70">
+              <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-white/70">
                 {activeStation.highlights.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
                     <span
@@ -383,11 +383,11 @@ export default function App() {
             </div>
 
             {activeStation.stack && activeStation.stack.length > 0 && (
-              <div className="mt-6 border-t border-white/[0.08] pt-5">
+              <div className="mt-4 border-t border-white/[0.08] pt-4">
                 <h3 className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/45">
                   Technologies
                 </h3>
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {activeStation.stack.map((tech) => (
                     <span
                       key={tech}
@@ -402,7 +402,7 @@ export default function App() {
           </div>
 
           {/* Drawer Footer Actions */}
-          <div className="mt-8 flex flex-wrap items-center gap-2.5 border-t border-white/[0.08] pt-5">
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.08] pt-4">
             {activeStation.liveUrl && (
               <a
                 href={activeStation.liveUrl}
@@ -410,10 +410,22 @@ export default function App() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#06080c] transition-opacity hover:opacity-90"
               >
-                Open Live
+                {activeStation.liveLabel ?? 'Open Live'}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             )}
+            {activeStation.extraLinks?.map((link) => (
+              <a
+                key={link.url}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-white/85 transition-colors hover:border-white/30 hover:bg-white/[0.08]"
+              >
+                {link.label}
+                <ArrowUpRight className="h-3.5 w-3.5 text-white/70" />
+              </a>
+            ))}
             {activeStation.repoUrl && (
               <a
                 href={activeStation.repoUrl}
