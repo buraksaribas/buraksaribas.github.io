@@ -1,0 +1,21 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sGrad-datf" x1="256" y1="360" x2="404" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#cf8b72" />
+      <stop offset="52%" stop-color="#d8a05e" />
+      <stop offset="100%" stop-color="#c9b078" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#211f1c" />
+  <g transform="translate(256 256) scale(1.08) translate(-256 -256)">
+    <path fill-rule="evenodd" fill="#dfd7cb" d="
+      M 108 128 H 218 L 256 166 V 218 L 218 256 L 256 294 V 346 L 218 384 H 108 Z
+      M 146 166 V 237 H 183 L 218 202 V 182 L 202 166 Z
+      M 146 275 V 346 H 202 L 218 330 V 310 L 183 275 Z
+    " />
+    <path fill="url(#sGrad-datf)" d="
+      M 294 128 H 366 L 404 166 V 202 H 366 V 182 L 350 166 H 310 L 294 182 V 202 L 329 237 H 366 L 404 275 V 346 L 366 384 H 294 L 256 346 V 310 H 294 V 330 L 310 346 H 350 L 366 330 V 291 L 350 275 H 275 L 294 256 L 256 218 V 166 Z
+    " />
+    <polygon points="256,236 276,256 256,276 236,256" fill="#85aba5" />
+  </g>
+</svg>

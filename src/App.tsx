@@ -122,12 +122,19 @@ export default function App() {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between p-4 sm:p-6">
         {/* Identity & Discovery Telemetry */}
         <div className="pointer-events-auto flex flex-col gap-2">
-          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#090c12]/80 px-4 py-2.5 backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
+          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#090c12]/80 px-3.5 py-2 backdrop-blur-md">
+            <img
+              src="./favicon.svg"
+              alt="BS monogram"
+              className="h-8 w-8 shrink-0 rounded-lg border border-white/10 shadow-sm"
+            />
             <div>
-              <h1 className="font-display text-sm font-semibold tracking-tight text-white">
-                {PROFILE.name}
-              </h1>
+              <div className="flex items-center gap-2">
+                <h1 className="font-display text-sm font-semibold tracking-tight text-white">
+                  {PROFILE.name}
+                </h1>
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+              </div>
               <p className="font-mono text-[10.5px] tracking-wide text-white/50">
                 {PROFILE.role} · {PROFILE.location}
               </p>
